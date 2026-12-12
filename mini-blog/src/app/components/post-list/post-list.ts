@@ -1,238 +1,159 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { FormsModule } from '@angular/forms'; // Aggiunto per ngModel
+import { FormsModule } from '@angular/forms';
 import { Post } from '../../models/post.model';
 import { PostService } from '../../services/post';
+import { categoryColor, dayMonth, isoDate, longDate, year } from '../../shared/format';
 
 @Component({
   selector: 'app-post-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule], // Aggiunto FormsModule
+  imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './post-list.html',
   styleUrls: ['./post-list.css']
 })
 export class PostListComponent implements OnInit {
   posts: Post[] = [];
-  
-  // NUOVE PROPRIETÀ per la ricerca
-  searchTerm: string = '';
+  allPosts: Post[] = [];
+
+  searchTerm = '';
   searchMode: 'keyword' | 'id' = 'keyword';
   searchResults: Post[] = [];
-  isSearchActive: boolean = false;
-  selectedCategory: string = '';
+  isSearchActive = false;
+  selectedCategory = '';
   availableCategories: string[] = [];
   availableIds: number[] = [];
-  totalPosts: number = 0;
-  allPosts: Post[] = []; // Backup di tutti i post
+
+  readonly categoryColor = categoryColor;
+  readonly dayMonth = dayMonth;
+  readonly year = year;
+  readonly isoDate = isoDate;
 
   constructor(private postService: PostService) {}
 
   ngOnInit(): void {
     this.postService.getAllPosts().subscribe(posts => {
-      this.allPosts = [...posts]; // Salva tutti i post
-      this.posts = posts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-      this.totalPosts = this.posts.length;
-      
-      // Aggiorna le opzioni di ricerca
+      this.allPosts = this.byDateDesc(posts);
       this.updateSearchOptions();
+      this.onSearch();
     });
   }
 
-  // METODI ESISTENTI
-  deletePost(id: number): void {
-    if (confirm('Sei sicuro di voler eliminare questo post?')) {
-      this.postService.deletePost(id);
+  get authorCount(): number {
+    return new Set(this.allPosts.map(p => p.author)).size;
+  }
+
+  get oldestDate(): string {
+    const last = this.allPosts[this.allPosts.length - 1];
+    return last ? longDate(last.date) : '';
+  }
+
+  deletePost(post: Post): void {
+    if (confirm(`Eliminare "${post.title}"? Non si può annullare.`)) {
+      this.postService.deletePost(post.id);
     }
   }
 
   getExcerpt(content: string): string {
-    return content.length > 150 ? content.substring(0, 150) + '...' : content;
+    return content.length > 180 ? content.substring(0, 180).trimEnd() + '…' : content;
   }
 
-  formatDate(date: Date): string {
-    return new Date(date).toLocaleDateString('it-IT');
-  }
-
-  // NUOVI METODI per la ricerca
-
-  /**
-   * Aggiorna le opzioni disponibili per la ricerca
-   */
   updateSearchOptions(): void {
-    // Estrai categorie uniche
-    this.availableCategories = [...new Set(this.allPosts.map(post => post.category))];
-    
-    // Estrai ID disponibili (solo quelli validi)
+    this.availableCategories = [...new Set(this.allPosts.map(post => post.category))].sort();
     this.availableIds = this.allPosts
       .map(post => post.id)
       .filter(id => id != null)
       .sort((a, b) => a - b);
   }
 
-  /**
-   * Gestisce il cambio di modalità di ricerca
-   */
   onSearchModeChange(): void {
     this.searchTerm = '';
-    this.clearSearch();
-    console.log(`🔄 Modalità ricerca cambiata a: ${this.searchMode}`);
+    this.onSearch();
   }
 
-  /**
-   * Gestisce il cambio di categoria
-   */
-  onCategoryChange(): void {
-    if (this.searchTerm) {
-      this.onSearch(); // Riapplica la ricerca con la nuova categoria
-    }
+  toggleCategory(category: string): void {
+    this.selectedCategory = this.selectedCategory === category ? '' : category;
+    this.onSearch();
   }
 
-  /**
-   * Esegue la ricerca
-   */
   onSearch(): void {
-    if (!this.searchTerm.trim()) {
+    const term = this.searchTerm.trim();
+
+    if (!term && !this.selectedCategory) {
       this.showAllPosts();
       return;
     }
 
+    let results =
+      this.searchMode === 'id' && term
+        ? this.allPosts.filter(post => post.id === Number(term))
+        : this.allPosts.filter(post => this.matchesKeyword(post, term.toLowerCase()));
+
+    if (this.selectedCategory) {
+      results = results.filter(post => post.category === this.selectedCategory);
+    }
+
     this.isSearchActive = true;
-    
-    if (this.searchMode === 'id') {
-      this.searchById(Number(this.searchTerm));
-    } else {
-      this.searchByKeyword(this.searchTerm);
-    }
-
-    console.log(`🔍 Ricerca eseguita:`, {
-      modalità: this.searchMode,
-      termine: this.searchTerm,
-      categoria: this.selectedCategory,
-      risultati: this.searchResults.length
-    });
-  }
-
-  /**
-   * Ricerca per parola chiave
-   */
-  searchByKeyword(keyword: string): void {
-    const searchTerm = keyword.toLowerCase().trim();
-    
-    let results = this.allPosts.filter(post => 
-      post.title?.toLowerCase().includes(searchTerm) ||
-      post.content?.toLowerCase().includes(searchTerm) ||
-      post.author?.toLowerCase().includes(searchTerm) ||
-      post.category?.toLowerCase().includes(searchTerm)
-    );
-
-    // Applica filtro categoria se selezionato
-    if (this.selectedCategory) {
-      results = results.filter(post => post.category === this.selectedCategory);
-    }
-
     this.searchResults = results;
-    this.posts = [...results];
+    this.posts = results;
   }
 
-  /**
-   * Ricerca per ID
-   */
-  searchById(id: number): void {
-    if (isNaN(id)) {
-      this.searchResults = [];
-      this.posts = [];
-      return;
-    }
-
-    let results = this.allPosts.filter(post => post.id === id);
-
-    // Applica filtro categoria se selezionato
-    if (this.selectedCategory) {
-      results = results.filter(post => post.category === this.selectedCategory);
-    }
-
-    this.searchResults = results;
-    this.posts = [...results];
-    
-    // Aggiorna il campo di ricerca se chiamato dai suggerimenti
-    if (this.searchTerm !== id.toString()) {
-      this.searchTerm = id.toString();
-    }
-  }
-
-  /**
-   * Pulisce la ricerca e mostra tutti i post
-   */
   clearSearch(): void {
     this.searchTerm = '';
     this.selectedCategory = '';
+    this.showAllPosts();
+  }
+
+  showAllPosts(): void {
     this.isSearchActive = false;
     this.searchResults = [];
-    this.showAllPosts();
-    
-    console.log('🧹 Ricerca pulita, mostrati tutti i post');
+    this.posts = [...this.allPosts];
   }
 
-  /**
-   * Mostra tutti i post
-   */
-  showAllPosts(): void {
-    this.posts = [...this.allPosts].sort((a, b) => 
-      new Date(b.date).getTime() - new Date(a.date).getTime()
-    );
-    this.isSearchActive = false;
-  }
-
-  /**
-   * Ottieni placeholder dinamico per il campo di ricerca
-   */
   getSearchPlaceholder(): string {
-    if (this.searchMode === 'id') {
-      return `Inserisci ID post (es: ${this.availableIds[0] || '1'})`;
-    } else {
-      return 'Cerca per titolo, contenuto, autore o categoria...';
+    return this.searchMode === 'id'
+      ? `Numero del post, per esempio ${this.availableIds[0] ?? 1}`
+      : 'Cerca per titolo, testo, autore o categoria';
+  }
+
+  /** Riga di stato sotto la ricerca, es. "2 post per “angular” in Tecnologia". */
+  get statusText(): string {
+    const n = this.searchResults.length;
+    const term = this.searchTerm.trim();
+    let text = n === 0 ? 'Nessun post' : n === 1 ? '1 post' : `${n} post`;
+    if (term) {
+      text += this.searchMode === 'id' ? ` con numero ${term}` : ` per “${term}”`;
     }
+    if (this.selectedCategory) {
+      text += ` in ${this.selectedCategory}`;
+    }
+    return text;
   }
 
-  /**
-   * Ricerca rapida per ID dai suggerimenti
-   */
-  searchByIdSuggestion(id: number): void {
-    this.searchTerm = id.toString();
-    this.onSearch();
-  }
-
-  /**
-   * Ottieni statistiche di ricerca
-   */
-  getSearchStats(): string {
-    if (!this.isSearchActive) return '';
-    
-    const total = this.allPosts.length;
-    const found = this.searchResults.length;
-    const percentage = total > 0 ? Math.round((found / total) * 100) : 0;
-    
-    return `${found}/${total} (${percentage}%)`;
-  }
-
-  /**
-   * Evidenzia il termine di ricerca nel testo (opzionale)
-   */
+  /** Evidenzia il termine cercato (testo già sanificato da Angular via [innerHTML]). */
   highlightSearchTerm(text: string): string {
-    if (!this.isSearchActive || this.searchMode === 'id' || !this.searchTerm) {
-      return text;
+    const term = this.searchTerm.trim();
+    const safe = this.escapeHtml(text);
+    if (!this.isSearchActive || this.searchMode === 'id' || !term) {
+      return safe;
     }
-
-    const searchTerm = this.searchTerm;
-    const regex = new RegExp(`(${searchTerm})`, 'gi');
-    return text.replace(regex, '<mark>$1</mark>');
+    const pattern = this.escapeHtml(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return safe.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>');
   }
 
-  /**
-   * Verifica se un post corrisponde alla ricerca corrente
-   */
-  isPostInSearchResults(postId: number): boolean {
-    return this.searchResults.some(post => post.id === postId);
+  private matchesKeyword(post: Post, term: string): boolean {
+    if (!term) return true;
+    return [post.title, post.content, post.author, post.category].some(field =>
+      field?.toLowerCase().includes(term)
+    );
+  }
+
+  private byDateDesc(posts: Post[]): Post[] {
+    return [...posts].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }
+
+  private escapeHtml(text: string): string {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 }

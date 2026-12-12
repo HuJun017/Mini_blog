@@ -1,0 +1,39 @@
+.masthead {
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+}
+
+.masthead-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.85rem;
+  padding-right: 1.25rem;
+  padding-bottom: 0.85rem;
+}
+
+.wordmark {
+  color: var(--ink-deep);
+  font-weight: 800;
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.colophon {
+  padding: var(--line) 0;
+  background: var(--paper);
+  border-top: 1px solid var(--grid-strong);
+  color: var(--pencil);
+  font-size: 0.875rem;
+  line-height: 1.4rem;
+}
+
+.masthead-inner,
+.colophon-inner {
+  max-width: calc(var(--margin) + var(--gutter) + var(--col) + 4rem);
+  margin: 0 auto;
+  padding-left: calc(var(--margin) + var(--gutter));
+  padding-right: 1.25rem;
+}

@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common';
 import { Post } from '../../models/post.model';
 import { PostService } from '../../services/post';
+import { CATEGORIES, categoryColor, dayMonth, year } from '../../shared/format';
 
 @Component({
   selector: 'app-new-post-form',
@@ -22,9 +23,12 @@ export class NewPostFormComponent implements OnInit {
     category: ''
   };
 
-  formDateString: string = '';
-  isEditMode: boolean = false;
+  formDateString = '';
+  isEditMode = false;
   editingPostId: number | null = null;
+
+  readonly categories = CATEGORIES;
+  readonly categoryColor = categoryColor;
 
   constructor(
     private postService: PostService,
@@ -39,7 +43,7 @@ export class NewPostFormComponent implements OnInit {
       this.isEditMode = true;
       this.editingPostId = Number(id);
       const existingPost = this.postService.getPostById(this.editingPostId);
-      
+
       if (existingPost) {
         this.formPost = { ...existingPost };
         this.formDateString = this.formatDateForInput(existingPost.date);
@@ -51,17 +55,25 @@ export class NewPostFormComponent implements OnInit {
     }
   }
 
+  get previewDay(): string {
+    return this.formDateString ? dayMonth(this.formDateString) : '';
+  }
+
+  get previewYear(): string {
+    return this.formDateString ? year(this.formDateString) : '';
+  }
+
   onSubmit(): void {
     this.formPost.date = new Date(this.formDateString);
 
     if (this.isEditMode && this.editingPostId) {
       const updatedPost: Post = { ...this.formPost, id: this.editingPostId };
       this.postService.updatePost(updatedPost);
+      this.router.navigate(['/post', this.editingPostId]);
     } else {
       this.postService.addPost(this.formPost);
+      this.router.navigate(['/posts']);
     }
-
-    this.router.navigate(['/posts']);
   }
 
   goBack(): void {

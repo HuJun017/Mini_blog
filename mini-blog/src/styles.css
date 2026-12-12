@@ -1,57 +1,361 @@
-/* Bootstrap è già incluso via angular.json */
+/* ------------------------------------------------------------------
+   Mini Blog: quaderno a quadretti
+   ------------------------------------------------------------------ */
 
-/* Stili personalizzati */
+:root {
+  --paper: #fafcff;
+  --grid: #dde7f3;
+  --grid-strong: #b9c9dd;
+  --ink: #1d3c8f;
+  --ink-deep: #14295f;
+  --text: #22304f;
+  --pencil: #586174;
+  --margin-red: #e04558;
+
+  --font-text: 'Literata', Georgia, serif;
+  --font-hand: 'Kalam', 'Segoe Print', cursive;
+
+  /* 28px: lato del quadretto e interlinea del testo */
+  --line: 1.75rem;
+  --margin: 9rem;
+  --gutter: 2rem;
+  --col: 42rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background-color: #f8f9fa;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  line-height: var(--line);
+  font-optical-sizing: auto;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--line) var(--line);
+  background-position: -1px -1px;
 }
 
-.card {
-  border: none;
-  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+app-root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--ink-deep);
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
-.navbar-brand {
-  font-weight: bold;
-  font-size: 1.5rem;
+p {
+  margin: 0;
 }
 
-.post-content {
-  line-height: 1.6;
+a {
+  color: var(--ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+mark {
+  background: #ffe45c;
+  color: inherit;
+  padding: 0 0.1em;
+  border-radius: 0.15em 0.4em 0.2em 0.35em;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Foglio con margine rosso ---------- */
+
+.sheet {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: calc(var(--margin) + var(--gutter) + var(--col) + 4rem);
+  margin: 0 auto;
+  padding: 0 1.25rem calc(var(--line) * 3) 0;
+}
+
+.sheet::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--margin);
+  width: 2px;
+  background: var(--margin-red);
+  opacity: 0.75;
+  transform-origin: top;
+  animation: draw-margin 900ms cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+@keyframes draw-margin {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Contenuto che sta a destra del margine */
+.page-col {
+  margin-left: calc(var(--margin) + var(--gutter));
+  max-width: var(--col);
+}
+
+/* Riga con una cella nel margine e una nel foglio */
+.margin-row {
+  display: grid;
+  grid-template-columns: var(--margin) minmax(0, var(--col));
+  column-gap: var(--gutter);
+}
+
+.marginalia {
+  padding-right: 1rem;
+  text-align: right;
+  font-family: var(--font-hand);
+  color: var(--ink);
+  line-height: 1.4rem;
+}
+
+.marginalia time {
+  display: block;
   font-size: 1.1rem;
 }
 
-.btn {
-  border-radius: 0.5rem;
-  font-weight: 500;
-  transition: all 0.2s ease-in-out;
+.marginalia .post-no {
+  display: block;
+  color: var(--pencil);
+  font-size: 0.95rem;
 }
 
-.btn:hover {
-  transform: translateY(-1px);
+/* ---------- Evidenziatore per le categorie ---------- */
+
+.hl {
+  display: inline-block;
+  padding: 0 0.4em;
+  background: var(--hl, #d9dde3);
+  border-radius: 0.2em 0.55em 0.3em 0.5em;
+  color: var(--ink-deep);
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
 }
 
-.form-control, .form-select {
-  border-radius: 0.5rem;
-  border: 2px solid #e9ecef;
-  transition: border-color 0.2s ease-in-out;
+/* ---------- Pulsanti e azioni ---------- */
+
+.btn-ink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.form-control:focus, .form-select:focus {
-  border-color: #80bdff;
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+.btn-ink:hover {
+  background: var(--ink-deep);
+  border-color: var(--ink-deep);
 }
 
-.badge {
-  font-size: 0.8em;
-  font-weight: 500;
+.btn-ink:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
-footer {
-  margin-top: auto;
+.btn-plain {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 1rem;
+  border: 2px solid var(--grid-strong);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-plain:hover {
+  border-color: var(--ink);
+}
+
+.link-action {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pencil);
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-decoration-color: var(--grid-strong);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.link-action:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+.link-action.is-danger:hover {
+  color: var(--margin-red);
+}
+
+/* ---------- Voce di un post (lista e anteprima) ---------- */
+
+.entry {
+  padding: var(--line) 0;
+}
+
+.entry + .entry {
+  border-top: 1px dashed var(--grid-strong);
+}
+
+.entry-title {
+  font-size: 1.5rem;
+  line-height: 2.1rem;
+}
+
+.entry-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.entry-title a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: 2px;
+}
+
+.entry-excerpt {
+  margin-top: 0.5rem;
+  max-width: 38rem;
+}
+
+.entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.75rem;
+  color: var(--pencil);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Campi del form scritti sulla riga ---------- */
+
+.line-input {
+  display: block;
+  width: 100%;
+  padding: 0.35rem 0;
+  border: 0;
+  border-bottom: 2px solid var(--grid-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-deep);
+  font-size: 1.0625rem;
+  line-height: var(--line);
+}
+
+.line-input::placeholder {
+  color: #8a93a6;
+}
+
+.line-input:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+}
+
+.line-input:focus-visible {
+  outline: none;
+}
+
+.line-input.is-invalid {
+  border-bottom-color: var(--margin-red);
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 720px) {
+  :root {
+    --margin: 1.25rem;
+    --gutter: 1.25rem;
+  }
+
+  .margin-row {
+    display: block;
+    margin-left: calc(var(--margin) + var(--gutter));
+  }
+
+  .marginalia {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 0 0 0.25rem;
+    text-align: left;
+  }
+
+  .marginalia time,
+  .marginalia .post-no {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

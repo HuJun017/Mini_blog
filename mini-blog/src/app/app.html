@@ -1,21 +1,14 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-  <div class="container">
-    <a class="navbar-brand" routerLink="/posts">
-      <i class="fas fa-blog me-2"></i>Mini Blog
-    </a>
-    
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-      <span class="navbar-toggler-icon"></span>
-    </button> 
+<header class="masthead">
+  <div class="masthead-inner">
+    <a routerLink="/posts" class="wordmark">Mini Blog</a>
+    <a routerLink="/new-post" class="btn-ink">Nuovo post</a>
   </div>
-</nav>
+</header>
 
-<main class="container my-4">
+<main class="sheet">
   <router-outlet></router-outlet>
 </main>
 
-<footer class="bg-light text-center py-3 mt-5">
-  <div class="container">
-    <p class="mb-0 text-muted">&copy; 2024 Mini Blog - Progetto Angular</p>
-  </div>
+<footer class="colophon">
+  <p class="colophon-inner">Nato come compito di scuola, riscritto per gioco. I post restano salvati in questo browser.</p>
 </footer>

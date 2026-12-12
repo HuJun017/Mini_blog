@@ -1,0 +1,154 @@
+.cover {
+  padding: calc(var(--line) * 2) 0 var(--line);
+}
+
+.cover-title {
+  font-size: clamp(2.5rem, 7vw, 4.25rem);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  max-width: 12ch;
+}
+
+.cover-note {
+  margin-top: var(--line);
+  font-family: var(--font-hand);
+  color: var(--ink);
+  font-size: 1.3rem;
+}
+
+/* ---------- Ricerca ---------- */
+
+.finder {
+  padding-bottom: 0.5rem;
+}
+
+.finder-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.25rem;
+}
+
+.finder-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.mode {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  flex-shrink: 0;
+}
+
+.mode input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mode label {
+  padding: 0.3rem 0.65rem;
+  border: 2px solid var(--grid-strong);
+  background: var(--paper);
+  color: var(--pencil);
+  font-size: 0.875rem;
+  line-height: 1.4rem;
+  cursor: pointer;
+}
+
+.mode label:first-of-type {
+  border-radius: 4px 0 0 4px;
+}
+
+.mode label:last-of-type {
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.mode input:checked + label {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.mode input:focus-visible + label {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.cat {
+  padding: 0.1rem 0.6rem;
+  border: 2px solid transparent;
+  border-radius: 0.2em 0.55em 0.3em 0.5em;
+  background: color-mix(in srgb, var(--hl) 45%, var(--paper));
+  color: var(--ink-deep);
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  cursor: pointer;
+}
+
+.cat:hover {
+  background: var(--hl);
+}
+
+.cat.is-on {
+  background: var(--hl);
+  border-color: var(--ink-deep);
+}
+
+.finder-status {
+  min-height: var(--line);
+  margin-top: 0.75rem;
+  color: var(--pencil);
+  font-size: 0.9375rem;
+}
+
+.finder-status .link-action {
+  margin-left: 0.5rem;
+}
+
+/* ---------- Lista ---------- */
+
+.entries {
+  margin-top: 0.5rem;
+}
+
+.entry-actions {
+  display: inline-flex;
+  gap: 0.9rem;
+  margin-left: auto;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--line);
+  padding: calc(var(--line) * 2) 0;
+  max-width: 34rem;
+}
+
+@media (max-width: 720px) {
+  .finder-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mode {
+    align-self: flex-start;
+  }
+
+  .entry-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+}
